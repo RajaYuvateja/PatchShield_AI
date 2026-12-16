@@ -1,0 +1,190 @@
+{
+  "generated_at": "2026-12-16T06:54:46.578164+00:00",
+  "repeats": 3,
+  "environment": {
+    "sandbox": {
+      "docker_available": false,
+      "docker_detail": "docker CLI not found",
+      "active_mode": "subprocess_isolated",
+      "requested_mode": "auto"
+    },
+    "llm_provider": "none (fallback-template)"
+  },
+  "summary": {
+    "samples": 5,
+    "matched_expected": 5,
+    "verified_ready": 4,
+    "failed_closed": 1,
+    "retry_used": 1,
+    "source_never_modified": true,
+    "median_latency_ms": 4913.0,
+    "total_wall_ms": 69958.6
+  },
+  "results": [
+    {
+      "sample_id": "sqli",
+      "cwe": "CWE-89",
+      "findings": 1,
+      "status": "VERIFIED_READY",
+      "expected_status": "VERIFIED_READY",
+      "matches_expected": true,
+      "attempts": 1,
+      "patch_mode": "fallback-template",
+      "latency_ms": {
+        "median": 3397.5,
+        "min": 3327.8,
+        "max": 4851.7
+      },
+      "stage_ms": {
+        "scan_ms": 839.0,
+        "baseline_ms": 1571.9,
+        "patch_ms": 1.7,
+        "verify_ms": 2391.3
+      },
+      "rule_pass": true,
+      "test_pass": true,
+      "baseline_tests": {
+        "passed": 6,
+        "failed": 3
+      },
+      "after_tests": {
+        "passed": 9,
+        "failed": 0
+      },
+      "fail_closed": false,
+      "source_untouched": true
+    },
+    {
+      "sample_id": "cmdi",
+      "cwe": "CWE-78",
+      "findings": 1,
+      "status": "VERIFIED_READY",
+      "expected_status": "VERIFIED_READY",
+      "matches_expected": true,
+      "attempts": 1,
+      "patch_mode": "fallback-template",
+      "latency_ms": {
+        "median": 5337.6,
+        "min": 5253.1,
+        "max": 5423.2
+      },
+      "stage_ms": {
+        "scan_ms": 922.0,
+        "baseline_ms": 2075.3,
+        "patch_ms": 2.6,
+        "verify_ms": 2159.7
+      },
+      "rule_pass": true,
+      "test_pass": true,
+      "baseline_tests": {
+        "passed": 8,
+        "failed": 1
+      },
+      "after_tests": {
+        "passed": 9,
+        "failed": 0
+      },
+      "fail_closed": false,
+      "source_untouched": true
+    },
+    {
+      "sample_id": "secrets-hash",
+      "cwe": "CWE-798 / CWE-327",
+      "findings": 2,
+      "status": "VERIFIED_READY",
+      "expected_status": "VERIFIED_READY",
+      "matches_expected": true,
+      "attempts": 1,
+      "patch_mode": "fallback-template",
+      "latency_ms": {
+        "median": 4913.0,
+        "min": 4895.4,
+        "max": 4965.8
+      },
+      "stage_ms": {
+        "scan_ms": 648.2,
+        "baseline_ms": 1709.9,
+        "patch_ms": 1.6,
+        "verify_ms": 2465.3
+      },
+      "rule_pass": true,
+      "test_pass": true,
+      "baseline_tests": {
+        "passed": 6,
+        "failed": 2
+      },
+      "after_tests": {
+        "passed": 8,
+        "failed": 0
+      },
+      "fail_closed": false,
+      "source_untouched": true
+    },
+    {
+      "sample_id": "path-traversal",
+      "cwe": "CWE-22",
+      "findings": 1,
+      "status": "VERIFIED_READY",
+      "expected_status": "VERIFIED_READY",
+      "matches_expected": true,
+      "attempts": 2,
+      "patch_mode": "fallback-template",
+      "latency_ms": {
+        "median": 6796.5,
+        "min": 6559.0,
+        "max": 6919.3
+      },
+      "stage_ms": {
+        "scan_ms": 652.5,
+        "baseline_ms": 1406.8,
+        "patch_ms": 3.6,
+        "verify_ms": 4685.3
+      },
+      "rule_pass": true,
+      "test_pass": true,
+      "baseline_tests": {
+        "passed": 9,
+        "failed": 1
+      },
+      "after_tests": {
+        "passed": 10,
+        "failed": 0
+      },
+      "fail_closed": false,
+      "source_untouched": true
+    },
+    {
+      "sample_id": "unsafe-deserialization",
+      "cwe": "CWE-502",
+      "findings": 1,
+      "status": "FAILED_CLOSED",
+      "expected_status": "FAILED_CLOSED",
+      "matches_expected": true,
+      "attempts": 1,
+      "patch_mode": "fallback-template",
+      "latency_ms": {
+        "median": 2278.2,
+        "min": 2224.2,
+        "max": 2348.9
+      },
+      "stage_ms": {
+        "scan_ms": 678.3,
+        "baseline_ms": 1535.5,
+        "patch_ms": 2.1,
+        "verify_ms": 0.0
+      },
+      "rule_pass": null,
+      "test_pass": null,
+      "baseline_tests": {
+        "passed": 6,
+        "failed": 1
+      },
+      "after_tests": {
+        "passed": null,
+        "failed": null
+      },
+      "fail_closed": true,
+      "source_untouched": true
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*$py.class
+patchshield.db*
+*.db
+*.sqlite3
+.venv/
+venv/
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+.pytest_cache/
+patchshield_ws_*/
+patchshield_snip_*/

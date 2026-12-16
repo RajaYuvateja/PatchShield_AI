@@ -1,0 +1,15 @@
+.git/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+patchshield.db*
+*.db
+.env
+.env.*
+!.env.example
+frontend/node_modules/
+frontend/dist/
+patchshield_ws_*/
+patchshield_snip_*/
