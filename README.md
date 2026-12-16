@@ -107,7 +107,7 @@ npm run build    # outputs frontend/dist (also served automatically at / by Fast
 ### 4. Running tests
 
 ```bash
-# Backend unit + integration tests (16 tests: rules, tree-sitter slicing, diff applier, API, 1-retry cap, fail-closed, env scrubbing)
+# Backend unit + integration tests (17 tests: rules, tree-sitter slicing, diff applier, API, 1-retry cap, fail-closed, env scrubbing, SPA fallback)
 pytest backend/tests -v
 
 # Sample vulnerable repo baseline (6 functional tests pass; 13 security tests exist and fail before patching by design)
@@ -121,23 +121,33 @@ Optional Docker sandbox image (auto-detected when `SANDBOX_MODE=auto` and Docker
 docker build -t patchshield-sandbox:latest backend/sandbox
 ```
 
-## Cloud deployment
+## Cloud deployment (Render single web service)
 
-PatchShield AI supports both **single-container Docker hosting** and **split backend/frontend hosting**:
+PatchShield AI is preconfigured to deploy on **Render** as a single web service ([`render.yaml`](render.yaml)) with **zero required API keys**:
 
-1. **Single-container Docker / Railway (`Dockerfile`, `railway.json`)**:
-   - Multi-stage `Dockerfile` builds `frontend/dist` with Node 22 and runs FastAPI with Python 3.12 (`uvicorn backend.main:app --host 0.0.0.0 --port ${PORT:-8000}`).
-   - FastAPI serves the compiled SPA from `frontend/dist` at `/` and exposes `/api/*` + `/health`.
-   - `SANDBOX_MODE=auto` automatically selects `subprocess_isolated` when Docker-in-Docker is unavailable on managed PaaS hosts.
-2. **Split hosting — Render (`render.yaml`) + Vercel (`frontend/vercel.json`)**:
-   - Deploy repo root on Render as a Python Web Service (`render.yaml`), setting `CORS_ORIGINS` to your Vercel origin (and optionally `DATABASE_URL`, `GEMINI_API_KEY`).
-   - Deploy `frontend/` on Vercel with `VITE_API_URL=https://<your-render-service>.onrender.com`.
+1. **Connect your repository on Render:**
+   - In the Render Dashboard, choose **New → Blueprint** (or **New → Web Service**) and connect `RajaYuvateja/PatchShield_AI` (`main` branch).
+   - Render reads [`render.yaml`](render.yaml) automatically:
+     - **Build command:** `pip install -r backend/requirements.txt && npm --prefix frontend ci && npm --prefix frontend run build`
+     - **Start command:** `uvicorn backend.main:app --host 0.0.0.0 --port $PORT`
+     - **Health check:** `/health`
+     - **Default non-secret env vars:** `PYTHON_VERSION=3.12.3`, `NODE_VERSION=20.18.0`, `SANDBOX_MODE=subprocess_isolated`, `SANDBOX_TIMEOUT=60`, `CORS_ORIGINS=*`.
+2. **How single-service serving works:**
+   - The React/Vite frontend builds into `frontend/dist` with relative same-origin API paths (`VITE_API_URL` unset/`""`, so no `localhost` URL is baked in).
+   - FastAPI serves `/health` and `/api/*`, serves `/assets/*` from `frontend/dist/assets`, and falls back to `frontend/dist/index.html` for frontend routes while keeping unknown `/api/*` paths returning `404`.
+   - Because Render Python services have no Docker-in-Docker daemon, `SANDBOX_MODE=subprocess_isolated` runs verification inside an isolated temporary workspace with scrubbed environment variables and `rlimits`.
+3. **Render Free Tier notes:**
+   - Free web services **spin down after 15 minutes of inactivity** and take roughly **~1 minute to wake up** on the next incoming request (have your judges or demo viewer wait through the initial cold start, or open `/health` right before presenting).
+   - Free instances use **ephemeral storage**: the local SQLite database (`patchshield.db`) and any re-generated benchmark files reset on redeploy or instance restart. To persist scan history across deploys, set `DATABASE_URL` to a managed PostgreSQL instance.
+   - All built-in demo scenarios and benchmarks run without API keys (`fallback-template` mode); `GEMINI_API_KEY` or `OPENAI_API_KEY` can optionally be added in Render's Environment tab if you want live LLM patching.
+
+> **Alternative deployments:** Multi-stage Docker / Railway ([`Dockerfile`](Dockerfile), [`railway.json`](railway.json)) for containerized single-service hosting, or split Vercel static frontend ([`frontend/vercel.json`](frontend/vercel.json) with `VITE_API_URL`) + Render API.
 
 ## Implemented vs. fallback / simulated behavior
 
 | Component | Status & Honesty Notes |
 |---|---|
-| FastAPI pipeline, SQLite WAL / PostgreSQL persistence, 1-retry cap, `FAILED_CLOSED` | **Implemented & tested** (`16/16` backend tests passing). |
+| FastAPI pipeline, SQLite WAL / PostgreSQL persistence, 1-retry cap, `FAILED_CLOSED` | **Implemented & tested** (`17/17` backend tests passing). |
 | Deterministic detection (`patchshield-rules` AST engine + `bandit` corroboration) | **Implemented & tested** across 6 vulnerability classes (`PF-SQLI`, `PF-CMDI`, `PF-HASH`, `PF-SECRET`, `PF-PATH`, `PF-DESER`). **`semgrep` is not integrated.** |
 | Context slicing (`tree-sitter` + `ast-fallback` + `line-window`) | **Implemented & tested** (`tree-sitter` primary engine with `ast-fallback` and `line-window` fallbacks). |
 | Diff applier & sandbox verification (`py_compile`, static re-scan, `pytest`) | **Implemented & tested**; strictly rejects context mismatches and path escapes. |

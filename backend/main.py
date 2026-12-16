@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, model_validator
 
@@ -102,4 +103,17 @@ def benchmarks(req: BenchRequest = BenchRequest()):
 
 _DIST = config.ROOT / "frontend" / "dist"
 if _DIST.is_dir():
-    app.mount("/", StaticFiles(directory=str(_DIST), html=True), name="frontend")
+    _DIST_RESOLVED = _DIST.resolve()
+    _ASSETS = _DIST / "assets"
+    if _ASSETS.is_dir():
+        app.mount("/assets", StaticFiles(directory=str(_ASSETS)), name="assets")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def serve_frontend(full_path: str):
+        if full_path == "health" or full_path == "api" or full_path.startswith("api/"):
+            raise HTTPException(404, "not found")
+        if full_path:
+            candidate = (_DIST / full_path).resolve()
+            if _DIST_RESOLVED in candidate.parents and candidate.is_file():
+                return FileResponse(candidate)
+        return FileResponse(_DIST / "index.html")

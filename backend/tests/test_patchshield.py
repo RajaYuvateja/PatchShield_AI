@@ -180,3 +180,17 @@ def test_subprocess_sandbox_scrubs_secrets(monkeypatch, tmp_path):
         assert res.stdout.strip() == "None None None"
     finally:
         runner.cleanup(ws)
+
+
+def test_spa_static_serving_and_api_404(client):
+    assert client.get("/api/does-not-exist").status_code == 404
+    dist = config.ROOT / "frontend" / "dist"
+    if dist.is_dir():
+        root = client.get("/")
+        assert root.status_code == 200 and "<title>PatchShield AI</title>" in root.text
+        spa = client.get("/scans/example-route")
+        assert spa.status_code == 200 and "<title>PatchShield AI</title>" in spa.text
+        assets = list((dist / "assets").glob("*.js"))
+        assert assets
+        js = client.get(f"/assets/{assets[0].name}")
+        assert js.status_code == 200

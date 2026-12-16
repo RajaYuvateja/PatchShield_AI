@@ -1,19 +1,19 @@
 services:
   - type: web
-    name: patchshield-ai-api
+    name: patchshield-ai
     runtime: python
     plan: free
-    buildCommand: pip install -r backend/requirements.txt
+    buildCommand: pip install -r backend/requirements.txt && npm --prefix frontend ci && npm --prefix frontend run build
     startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     envVars:
       - key: PYTHON_VERSION
-        value: 3.12.3
+        value: "3.12.3"
+      - key: NODE_VERSION
+        value: "20.18.0"
       - key: SANDBOX_MODE
         value: subprocess_isolated
+      - key: SANDBOX_TIMEOUT
+        value: "60"
       - key: CORS_ORIGINS
-        sync: false          # set to your Vercel URL (e.g. https://patchshield-ai.vercel.app)
-      - key: GEMINI_API_KEY
-        sync: false          # optional live LLM key
-      - key: OPENAI_API_KEY
-        sync: false          # optional fallback LLM key
+        value: "*"
